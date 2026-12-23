@@ -93,6 +93,11 @@ textarea.input{min-height:130px;resize:vertical;line-height:1.7;font-size:15px}
 .fb{position:fixed;bottom:0;left:0;right:0;z-index:20;max-width:560px;margin:0 auto;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line);box-shadow:0 -8px 22px rgba(19,23,38,.06)}
 body.inlesson .app{padding-bottom:170px}
 .pill svg{width:14px;height:14px;vertical-align:-2px}
+.say{width:40px;height:40px;border-radius:13px;border:1px solid var(--line);background:var(--card);display:inline-grid;place-items:center;cursor:pointer;flex:0 0 auto;color:var(--p1)}
+.say svg{width:20px;height:20px}
+.say:active{transform:scale(.94)}
+.say.off{color:var(--muted)}
+.wordrow{display:flex;align-items:center;gap:10px}
 .nav a svg{width:22px;height:22px;display:block;margin:0 auto 2px}
 .icwrap{display:block}
 .fb .msg{font-weight:800;margin-bottom:8px;display:flex;align-items:center;gap:8px}
@@ -327,6 +332,8 @@ const ICONS = {
   flame: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.2 2.2c.5 2.7 1.9 4.1 3.2 5.7 1.4 1.7 2.4 3.4 2.4 5.7a6 6 0 0 1-12 0c0-1.7.6-3.2 1.7-4.6.3 1 .9 1.8 1.8 2.2-.4-3.4.6-6.6 2.9-9z"/></svg>',
   star: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 3.2 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17.2l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>',
   arrow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5"/><path d="m11 6-6 6 6 6"/></svg>',
+  speaker: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.4h3.3L12 5.4v13.2L7.3 14.6H4z"/><path d="M15.4 9.2a4.2 4.2 0 0 1 0 5.6"/><path d="M17.9 6.8a7.6 7.6 0 0 1 0 10.4"/></svg>',
+  mute: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.4h3.3L12 5.4v13.2L7.3 14.6H4z"/><path d="m16 9.5 4.4 5"/><path d="m20.4 9.5-4.4 5"/></svg>',
   trophy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3.6h8v4.2a4 4 0 0 1-8 0z"/><path d="M8 5.2H5.2v1.4a3.2 3.2 0 0 0 3.2 3.2"/><path d="M16 5.2h2.8v1.4a3.2 3.2 0 0 1-3.2 3.2"/><path d="M12 12v4.2"/><path d="M8.6 20.4h6.8"/><path d="M10 16.2h4v4.2h-4z"/></svg>'
 };
 
@@ -351,7 +358,7 @@ function seedWords(){
 }
 
 function freshState(){
-  return { v: 1, lang: 'ja', words: seedWords(), xp: 0, streak: {n: 0, last: ''}, days: {}, sessions: 0, created: now() };
+  return { v: 1, lang: 'ja', words: seedWords(), xp: 0, streak: {n: 0, last: ''}, days: {}, sessions: 0, sound: true, autoSpeak: true, created: now() };
 }
 
 function load(){
@@ -430,6 +437,67 @@ function okTyped(w, val){
 }
 function langLabel(l){ return l === 'ja' ? 'ياباني' : 'إنجليزي'; }
 function wordClass(w){ return w.l === 'ja' ? 'jp' : 'en'; }
+
+
+/* ===== الصوت: نطق الكلمات وأصوات الإجابة ===== */
+function voicesList(){ try{ return (window.speechSynthesis && speechSynthesis.getVoices()) || []; }catch(e){ return []; } }
+function pickVoice(lang){
+  const vs = voicesList();
+  const want = lang === 'ja' ? ['ja-jp','ja_jp','ja'] : ['en-us','en_us','en-gb','en_gb','en'];
+  for(const w of want){
+    const v = vs.find(x => String(x.lang||'').replace('_','-').toLowerCase().indexOf(w.replace('_','-')) === 0);
+    if(v) return v;
+  }
+  return null;
+}
+function voiceStatus(lang){
+  const v = pickVoice(lang);
+  if(!v) return {ok:false, txt:'مفيش صوت ' + (lang==='ja'?'ياباني':'إنجليزي') + ' متسجّل على الموبايل'};
+  return {ok:true, txt:v.name || v.lang};
+}
+function speak(text, lang, rate){
+  if(!S || !S.sound) return;
+  if(!window.speechSynthesis) return;
+  const t = String(text||'').trim();
+  if(!t) return;
+  try{
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(t);
+    u.lang = lang === 'ja' ? 'ja-JP' : 'en-US';
+    const v = pickVoice(lang);
+    if(v) u.voice = v;
+    u.rate = rate || (lang === 'ja' ? 0.85 : 0.92);
+    u.pitch = 1;
+    u.volume = 1;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+let AC = null;
+function chime(good){
+  if(!S || !S.sound) return;
+  try{
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if(!Ctx) return;
+    AC = AC || new Ctx();
+    if(AC.state === 'suspended') AC.resume();
+    const t0 = AC.currentTime;
+    const notes = good ? [660, 990] : [240, 170];
+    notes.forEach((f, i) => {
+      const o = AC.createOscillator(), g = AC.createGain();
+      o.type = good ? 'sine' : 'triangle';
+      o.frequency.value = f;
+      const st = t0 + i * 0.11;
+      g.gain.setValueAtTime(0.0001, st);
+      g.gain.exponentialRampToValueAtTime(0.14, st + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, st + 0.22);
+      o.connect(g); g.connect(AC.destination);
+      o.start(st); o.stop(st + 0.26);
+    });
+  }catch(e){}
+}
+function sayBtn(w, extra){
+  return `<button class="say ${S.sound?'':'off'}" data-act="say" data-t="${esc(w.w)}" data-l="${w.l}" aria-label="اسمع النطق">${S.sound?ICONS.speaker:ICONS.mute}</button>`;
+}
 
 /* ===== التوجيه ===== */
 const NAV = [
@@ -586,6 +654,7 @@ function viewLesson(){
   const bar = `<div class="lessonbar">
       <button class="close" data-act="quit">✕</button>
       <div class="bar"><i style="width:${pct}%"></i></div>
+      <button class="say ${S.sound?'':'off'}" data-act="mute" aria-label="الصوت">${S.sound?ICONS.speaker:ICONS.mute}</button>
       <div style="font-size:12px;font-weight:800;color:var(--muted)">${L.i+1}/${L.steps.length}</div>
     </div>`;
   let body = '';
@@ -593,7 +662,10 @@ function viewLesson(){
     const w = st.w;
     body = `<div class="q">كلمة جديدة</div>
       <div class="card">
-        <div class="bigword ${wordClass(w)}">${esc(w.w)}</div>
+        <div class="wordrow">
+          <div class="bigword ${wordClass(w)}" style="flex:1">${esc(w.w)}</div>
+          ${sayBtn(w)}
+        </div>
         ${w.r && w.r !== w.w ? `<div class="sub ${w.l==='ja'?'jp':''}">${esc(w.r)}${w.rj?' · '+esc(w.rj):''}</div>` : (w.rj?`<div class="sub">${esc(w.rj)}</div>`:'')}
         <div style="font-size:22px;font-weight:800;margin-top:10px">${esc(w.ar)}</div>
         ${w.ex ? `<div class="example"><div class="ex ${wordClass(w)}">${esc(w.ex)}</div><div class="xa">${esc(w.xa||'')}</div></div>` : ''}
@@ -614,7 +686,7 @@ function viewLesson(){
       return `<button class="${cls}" data-act="pick" data-id="${o.id}"><span class="k">${ix+1}</span><span class="${askForeign?'':' '+wordClass(o)}">${esc(label)}</span></button>`;
     }).join('');
     body = `<div class="q">${hint}</div>
-      <div class="bigword ${askForeign?wordClass(st.w):''}">${esc(prompt)}</div>
+      <div class="wordrow"><div class="bigword ${askForeign?wordClass(st.w):''}" style="flex:1">${esc(prompt)}</div>${askForeign?sayBtn(st.w):''}</div>
       ${askForeign && st.w.r && st.w.r!==st.w.w ? `<div class="sub jp" style="margin-bottom:12px">${esc(st.w.r)}</div>` : '<div style="height:10px"></div>'}
       ${opts}
       ${feedbackHTML(st)}`;
@@ -626,7 +698,7 @@ function viewLesson(){
       return `<button class="${cls}" data-act="pick" data-id="${o.id}"><span class="k">${ix+1}</span><span class="jp">${esc(o.r)}</span></button>`;
     }).join('');
     body = `<div class="q">إزاي تنطق الكلمة دي؟</div>
-      <div class="bigword jp">${esc(st.w.w)}</div>
+      <div class="wordrow"><div class="bigword jp" style="flex:1">${esc(st.w.w)}</div>${sayBtn(st.w)}</div>
       <div class="sub" style="margin-bottom:12px">${esc(st.w.ar)}</div>
       ${opts}
       ${feedbackHTML(st)}`;
@@ -663,7 +735,7 @@ function feedbackHTML(st){
   const correct = st.t === 'reading' ? w.r : (st.t === 'type' ? (w.l==='ja' ? (w.rj || w.r || w.w) : w.w) : (st.dir==='f2a' ? w.ar : w.w));
   const praise = ['تمام!', 'صح كده 👌', 'برافو!', 'مظبوط'][Math.floor(Math.random()*4)];
   return `<div class="fb ${good?'good':'bad'}">
-    <div class="msg">${good ? '✅ ' + praise : '❌ الصح: <span class="' + wordClass(w) + '">' + esc(correct) + '</span>'}</div>
+    <div class="msg">${good ? '✅ ' + praise : '❌ الصح: <span class="' + wordClass(w) + '">' + esc(correct) + '</span>'} ${sayBtn(w)}</div>
     ${w.ex ? `<div class="muted" style="margin-bottom:8px"><span class="${wordClass(w)}">${esc(w.ex)}</span><br>${esc(w.xa||'')}</div>` : ''}
     <button class="btn primary wide" data-act="next">كمّل</button>
   </div>`;
@@ -683,6 +755,8 @@ function answer(step, good){
     }
   }
   grade(step.w, good);
+  chime(good);
+  speak(step.w.w, step.w.l);
   save();
   render();
 }
@@ -726,6 +800,7 @@ function rowsHTML(){
         <div class="a">${esc(w.ar)}</div>
       </div>
       <div class="dots">${dots}</div>
+      ${sayBtn(w)}
     </div>`;
   }).join('');
 }
@@ -1030,6 +1105,23 @@ function viewProgress(){
   <div class="h2">تقدمك في ${langLabel(lang)}</div>
   <div class="card">${units || '<div class="muted">مفيش بيانات لسه</div>'}</div>
   ${hardest.length ? `<div class="h2">كلمات بتغلط فيها</div><div class="card">${hardest.map(w=>`<div class="wrow"><div><div class="w ${wordClass(w)}">${esc(w.w)}</div><div class="a">${esc(w.ar)}</div></div><span class="badge">${w.no} غلطة</span></div>`).join('')}</div>` : ''}
+  <div class="h2">الصوت</div>
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <div><div style="font-weight:800">نطق الكلمات</div><div class="muted">بصوت الموبايل — ياباني وإنجليزي</div></div>
+      <button class="btn sm ${S.sound?'primary':''}" data-act="snd">${S.sound?'شغال':'مقفول'}</button>
+    </div>
+    <div class="row" style="justify-content:space-between;margin-top:10px">
+      <div><div style="font-weight:800">نطق تلقائي</div><div class="muted">لما الكلمة الجديدة تظهر</div></div>
+      <button class="btn sm ${S.autoSpeak?'primary':''}" data-act="auto">${S.autoSpeak?'شغال':'مقفول'}</button>
+    </div>
+    <div class="grid2" style="gap:8px;margin-top:10px">
+      <button class="btn" data-act="testJa">اسمع ياباني</button>
+      <button class="btn" data-act="testEn">اسمع إنجليزي</button>
+    </div>
+    <div class="hint">صوت ياباني: ${esc(voiceStatus('ja').txt)} · صوت إنجليزي: ${esc(voiceStatus('en').txt)}</div>
+    ${(!voiceStatus('ja').ok) ? '<div class="hint" style="color:var(--warn)">لو مفيش صوت ياباني: إعدادات الموبايل ← اللغة والإدخال ← إخراج النص إلى كلام ← نزّل بيانات اللغة اليابانية.</div>' : ''}
+  </div>
   <div class="h2">النسخ الاحتياطي</div>
   <div class="card">
     <div class="muted" style="margin-bottom:10px">كل كلماتك وتقدمك محفوظين على التليفون. لو مسحت التطبيق أو غيّرت الموبايل، نزّل نسخة واحتفظ بها.</div>
@@ -1095,6 +1187,10 @@ function render(){
   nav.style.display = v.bare ? 'none' : 'flex';
   document.body.classList.toggle('inlesson', !!v.bare);
   const st = L && L.steps ? L.steps[L.i] : null;
+  if(st && S.autoSpeak && L._last !== L.i){
+    L._last = L.i;
+    if(st.t === 'intro' || st.t === 'reading' || (st.t === 'mcq' && st.dir === 'f2a')) speak(st.w.w, st.w.l);
+  }
   if(st && st.t === 'type' && !st.done){ const inp = document.getElementById('typeIn'); if(inp) inp.focus(); }
   else window.scrollTo(0, y);
 }
@@ -1132,6 +1228,12 @@ document.addEventListener('click', function(ev){
       L = null; location.hash = '#/'; render(); break;
     }
     case 'match': matchTap(el.dataset.id, el.dataset.side); break;
+    case 'say': { speak(el.dataset.t, el.dataset.l); break; }
+    case 'mute': { S.sound = !S.sound; save(); if(S.sound) speak('ok','en'); render(); break; }
+    case 'snd': { S.sound = !S.sound; save(); if(S.sound) chime(true); render(); break; }
+    case 'auto': { S.autoSpeak = !S.autoSpeak; save(); render(); break; }
+    case 'testJa': { speak('こんにちは', 'ja'); break; }
+    case 'testEn': { speak('hello', 'en'); break; }
     case 'edit': openEdit(el.dataset.id); break;
     case 'closeSheet': closeSheet(); break;
     case 'saveEdit': {
@@ -1273,6 +1375,7 @@ document.getElementById('backupPick').addEventListener('change', function(ev){
 });
 
 window.addEventListener('hashchange', render);
+if(window.speechSynthesis){ try{ speechSynthesis.onvoiceschanged = () => { if((location.hash||'').indexOf('#/progress') === 0) render(); }; }catch(e){} }
 load();
 if(!location.hash) location.hash = '#/';
 render();
