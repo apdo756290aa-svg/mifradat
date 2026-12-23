@@ -1,0 +1,17 @@
+{
+  "name": "مفردات — حفظ الكلمات",
+  "short_name": "مفردات",
+  "description": "تطبيق حفظ الكلمات بالعربي: ياباني وإنجليزي، بجولات ومراجعة.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F4F5FB",
+  "theme_color": "#6C5CE7",
+  "dir": "rtl",
+  "lang": "ar",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}
+  ]
+}
