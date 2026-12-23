@@ -93,8 +93,8 @@ textarea.input{min-height:130px;resize:vertical;line-height:1.7;font-size:15px}
 .fb{position:fixed;bottom:0;left:0;right:0;z-index:20;max-width:560px;margin:0 auto;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line);box-shadow:0 -8px 22px rgba(19,23,38,.06)}
 body.inlesson .app{padding-bottom:170px}
 .pill svg{width:14px;height:14px;vertical-align:-2px}
-.say{width:40px;height:40px;border-radius:13px;border:1px solid var(--line);background:var(--card);display:inline-grid;place-items:center;cursor:pointer;flex:0 0 auto;color:var(--p1)}
-.say svg{width:20px;height:20px}
+.say{width:46px;height:46px;border-radius:14px;border:1px solid var(--line);background:var(--card);display:inline-grid;place-items:center;cursor:pointer;flex:0 0 auto;color:var(--p1)}
+.say svg{width:22px;height:22px}
 .say:active{transform:scale(.94)}
 .say.off{color:var(--muted)}
 .wordrow{display:flex;align-items:center;gap:10px}
@@ -162,6 +162,7 @@ body.inlesson .app{padding-bottom:170px}
 <div class="toast" id="toast"></div>
 <input type="file" id="filePick" accept="image/*" style="display:none">
 <input type="file" id="backupPick" accept="application/json,.json" style="display:none">
+<script src="audio-data.js"></script>
 <script>
 /* ===== بيانات البداية: كلمات ياباني وإنجليزي بشرح عربي ===== */
 const UNITS = {
@@ -472,6 +473,23 @@ function speak(text, lang, rate){
     speechSynthesis.speak(u);
   }catch(e){}
 }
+let AUD = null;
+function playWord(w){
+  if(!S || !S.sound || !w) return;
+  try{
+    const uri = (window.AUDIO || {})[w.l + '|' + w.w];
+    if(uri){
+      if(!AUD){ AUD = new Audio(); AUD.preload = 'auto'; AUD.style.display = 'none'; document.body.appendChild(AUD); }
+      AUD.pause();
+      AUD.src = uri;
+      AUD.currentTime = 0;
+      const p = AUD.play();
+      if(p && p.catch) p.catch(() => speak(w.w, w.l));
+      return;
+    }
+  }catch(e){}
+  speak(w.w, w.l);
+}
 let AC = null;
 function chime(good){
   if(!S || !S.sound) return;
@@ -756,7 +774,7 @@ function answer(step, good){
   }
   grade(step.w, good);
   chime(good);
-  speak(step.w.w, step.w.l);
+  playWord(step.w);
   save();
   render();
 }
@@ -1189,7 +1207,7 @@ function render(){
   const st = L && L.steps ? L.steps[L.i] : null;
   if(st && S.autoSpeak && L._last !== L.i){
     L._last = L.i;
-    if(st.t === 'intro' || st.t === 'reading' || (st.t === 'mcq' && st.dir === 'f2a')) speak(st.w.w, st.w.l);
+    if(st.t === 'intro' || st.t === 'reading' || (st.t === 'mcq' && st.dir === 'f2a')) playWord(st.w);
   }
   if(st && st.t === 'type' && !st.done){ const inp = document.getElementById('typeIn'); if(inp) inp.focus(); }
   else window.scrollTo(0, y);
@@ -1228,12 +1246,12 @@ document.addEventListener('click', function(ev){
       L = null; location.hash = '#/'; render(); break;
     }
     case 'match': matchTap(el.dataset.id, el.dataset.side); break;
-    case 'say': { speak(el.dataset.t, el.dataset.l); break; }
+    case 'say': { playWord({w: el.dataset.t, l: el.dataset.l}); break; }
     case 'mute': { S.sound = !S.sound; save(); if(S.sound) speak('ok','en'); render(); break; }
     case 'snd': { S.sound = !S.sound; save(); if(S.sound) chime(true); render(); break; }
     case 'auto': { S.autoSpeak = !S.autoSpeak; save(); render(); break; }
-    case 'testJa': { speak('こんにちは', 'ja'); break; }
-    case 'testEn': { speak('hello', 'en'); break; }
+    case 'testJa': { playWord({w:'こんにちは', l:'ja'}); break; }
+    case 'testEn': { playWord({w:'hello', l:'en'}); break; }
     case 'edit': openEdit(el.dataset.id); break;
     case 'closeSheet': closeSheet(); break;
     case 'saveEdit': {
