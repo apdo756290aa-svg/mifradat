@@ -1,5 +1,5 @@
-const CACHE = 'mifradat-v3';
-const ASSETS = ['./', './index.html', './audio-data.js', './manifest.json', './icon-192.png', './icon-512.png'];
+const CACHE = 'mifradat-v4';
+const ASSETS = ['./', './index.html', './audio-data.js', './audio-letters.js', './manifest.json', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
 });

@@ -98,6 +98,17 @@ body.inlesson .app{padding-bottom:170px}
 .say:active{transform:scale(.94)}
 .say.off{color:var(--muted)}
 .wordrow{display:flex;align-items:center;gap:10px}
+.lgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.ltile{aspect-ratio:1/1;border-radius:14px;border:2px solid var(--line);background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;padding:0;box-shadow:none}
+.ltile b{font-size:19px;font-weight:800;line-height:1.1}
+.ltile i{font-size:9px;color:var(--muted);font-style:normal;font-weight:700}
+.ltile.m1,.ltile.m2{background:rgba(108,92,231,.10);border-color:rgba(108,92,231,.35)}
+.ltile.m3,.ltile.m4{background:rgba(0,184,169,.12);border-color:rgba(0,184,169,.45)}
+.ltile.m5{background:rgba(22,163,74,.13);border-color:rgba(22,163,74,.5)}
+.ltile.on{border-color:var(--p1);box-shadow:0 0 0 3px rgba(108,92,231,.22)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;-webkit-overflow-scrolling:touch}
+.chip{flex:0 0 auto;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:7px 12px;font-size:12px;font-weight:800;color:var(--muted);cursor:pointer}
+.chip.on{background:linear-gradient(135deg,var(--p1),var(--p2));color:#fff;border-color:transparent}
 .nav a svg{width:22px;height:22px;display:block;margin:0 auto 2px}
 .icwrap{display:block}
 .fb .msg{font-weight:800;margin-bottom:8px;display:flex;align-items:center;gap:8px}
@@ -184,6 +195,128 @@ const UNITS = {
     {k:'en6', t:'عبارات'}
   ]
 };
+
+const LETTERS = [
+{s:'en',ch:'A',rj:'ay',ar:'إيه',ex:'Apple',xa:'تفاحة'},
+{s:'en',ch:'B',rj:'bee',ar:'بي',ex:'Book',xa:'كتاب'},
+{s:'en',ch:'C',rj:'see',ar:'سي',ex:'Cat',xa:'قطة'},
+{s:'en',ch:'D',rj:'dee',ar:'دي',ex:'Dog',xa:'كلب'},
+{s:'en',ch:'E',rj:'ee',ar:'إي',ex:'Egg',xa:'بيضة'},
+{s:'en',ch:'F',rj:'ef',ar:'إف',ex:'Fish',xa:'سمكة'},
+{s:'en',ch:'G',rj:'jee',ar:'جي',ex:'Game',xa:'لعبة'},
+{s:'en',ch:'H',rj:'aitch',ar:'إتش',ex:'House',xa:'بيت'},
+{s:'en',ch:'I',rj:'eye',ar:'آي',ex:'Ice',xa:'جليد'},
+{s:'en',ch:'J',rj:'jay',ar:'جيه',ex:'Juice',xa:'عصير'},
+{s:'en',ch:'K',rj:'kay',ar:'كيه',ex:'Key',xa:'مفتاح'},
+{s:'en',ch:'L',rj:'el',ar:'إل',ex:'Lion',xa:'أسد'},
+{s:'en',ch:'M',rj:'em',ar:'إم',ex:'Moon',xa:'قمر'},
+{s:'en',ch:'N',rj:'en',ar:'إن',ex:'Name',xa:'اسم'},
+{s:'en',ch:'O',rj:'oh',ar:'أو',ex:'Orange',xa:'برتقال'},
+{s:'en',ch:'P',rj:'pee',ar:'پي',ex:'Pen',xa:'قلم'},
+{s:'en',ch:'Q',rj:'kyoo',ar:'كيو',ex:'Queen',xa:'ملكة'},
+{s:'en',ch:'R',rj:'aar',ar:'آر',ex:'Rain',xa:'مطر'},
+{s:'en',ch:'S',rj:'ess',ar:'إس',ex:'Sun',xa:'شمس'},
+{s:'en',ch:'T',rj:'tee',ar:'تي',ex:'Tree',xa:'شجرة'},
+{s:'en',ch:'U',rj:'yoo',ar:'يو',ex:'Umbrella',xa:'مظلة'},
+{s:'en',ch:'V',rj:'vee',ar:'ڤي',ex:'Van',xa:'شاحنة'},
+{s:'en',ch:'W',rj:'double-you',ar:'دبليو',ex:'Water',xa:'ماء'},
+{s:'en',ch:'X',rj:'eks',ar:'إكس',ex:'X-ray',xa:'أشعة'},
+{s:'en',ch:'Y',rj:'wai',ar:'واي',ex:'Yellow',xa:'أصفر'},
+{s:'en',ch:'Z',rj:'zed',ar:'زد',ex:'Zebra',xa:'حمار وحشي'},
+{s:'hira',ch:'あ',rj:'a',ar:'آ',ex:'あめ',xa:'مطر'},
+{s:'hira',ch:'い',rj:'i',ar:'إي',ex:'いぬ',xa:'كلب'},
+{s:'hira',ch:'う',rj:'u',ar:'أُو',ex:'うみ',xa:'بحر'},
+{s:'hira',ch:'え',rj:'e',ar:'إيه',ex:'えき',xa:'محطة'},
+{s:'hira',ch:'お',rj:'o',ar:'أُو',ex:'おかね',xa:'فلوس'},
+{s:'hira',ch:'か',rj:'ka',ar:'كا',ex:'かさ',xa:'مظلة'},
+{s:'hira',ch:'き',rj:'ki',ar:'كي',ex:'き',xa:'شجرة'},
+{s:'hira',ch:'く',rj:'ku',ar:'كو',ex:'くも',xa:'سحابة'},
+{s:'hira',ch:'け',rj:'ke',ar:'كيه',ex:'けむり',xa:'دخان'},
+{s:'hira',ch:'こ',rj:'ko',ar:'كو',ex:'こえ',xa:'صوت'},
+{s:'hira',ch:'さ',rj:'sa',ar:'سا',ex:'さかな',xa:'سمك'},
+{s:'hira',ch:'し',rj:'shi',ar:'شي',ex:'しお',xa:'ملح'},
+{s:'hira',ch:'す',rj:'su',ar:'سو',ex:'すし',xa:'سوشي'},
+{s:'hira',ch:'せ',rj:'se',ar:'سيه',ex:'せかい',xa:'عالم'},
+{s:'hira',ch:'そ',rj:'so',ar:'سو',ex:'そら',xa:'سماء'},
+{s:'hira',ch:'た',rj:'ta',ar:'تا',ex:'たまご',xa:'بيضة'},
+{s:'hira',ch:'ち',rj:'chi',ar:'تشي',ex:'ちず',xa:'خريطة'},
+{s:'hira',ch:'つ',rj:'tsu',ar:'تسو',ex:'つき',xa:'قمر'},
+{s:'hira',ch:'て',rj:'te',ar:'تيه',ex:'て',xa:'يد'},
+{s:'hira',ch:'と',rj:'to',ar:'تو',ex:'とり',xa:'طائر'},
+{s:'hira',ch:'な',rj:'na',ar:'نا',ex:'なつ',xa:'صيف'},
+{s:'hira',ch:'に',rj:'ni',ar:'ني',ex:'にく',xa:'لحم'},
+{s:'hira',ch:'ぬ',rj:'nu',ar:'نو',ex:'ぬの',xa:'قماش'},
+{s:'hira',ch:'ね',rj:'ne',ar:'نيه',ex:'ねこ',xa:'قطة'},
+{s:'hira',ch:'の',rj:'no',ar:'نو',ex:'のみもの',xa:'مشروب'},
+{s:'hira',ch:'は',rj:'ha',ar:'ها',ex:'はな',xa:'زهرة'},
+{s:'hira',ch:'ひ',rj:'hi',ar:'هي',ex:'ひと',xa:'شخص'},
+{s:'hira',ch:'ふ',rj:'fu',ar:'فو',ex:'ふね',xa:'سفينة'},
+{s:'hira',ch:'へ',rj:'he',ar:'هيه',ex:'へや',xa:'غرفة'},
+{s:'hira',ch:'ほ',rj:'ho',ar:'هو',ex:'ほん',xa:'كتاب'},
+{s:'hira',ch:'ま',rj:'ma',ar:'ما',ex:'まど',xa:'نافذة'},
+{s:'hira',ch:'み',rj:'mi',ar:'مي',ex:'みず',xa:'ماء'},
+{s:'hira',ch:'む',rj:'mu',ar:'مو',ex:'むし',xa:'حشرة'},
+{s:'hira',ch:'め',rj:'me',ar:'ميه',ex:'め',xa:'عين'},
+{s:'hira',ch:'も',rj:'mo',ar:'مو',ex:'もり',xa:'غابة'},
+{s:'hira',ch:'や',rj:'ya',ar:'يا',ex:'やま',xa:'جبل'},
+{s:'hira',ch:'ゆ',rj:'yu',ar:'يو',ex:'ゆき',xa:'ثلج'},
+{s:'hira',ch:'よ',rj:'yo',ar:'يو',ex:'よる',xa:'ليل'},
+{s:'hira',ch:'ら',rj:'ra',ar:'را',ex:'らくだ',xa:'جمل'},
+{s:'hira',ch:'り',rj:'ri',ar:'ري',ex:'りんご',xa:'تفاحة'},
+{s:'hira',ch:'る',rj:'ru',ar:'رو',ex:'るす',xa:'غياب عن البيت'},
+{s:'hira',ch:'れ',rj:'re',ar:'ريه',ex:'れきし',xa:'تاريخ'},
+{s:'hira',ch:'ろ',rj:'ro',ar:'رو',ex:'ろく',xa:'ستة'},
+{s:'hira',ch:'わ',rj:'wa',ar:'وا',ex:'わたし',xa:'أنا'},
+{s:'hira',ch:'を',rj:'wo',ar:'أُو',ex:'ほんを読む',xa:'أقرأ كتابًا'},
+{s:'hira',ch:'ん',rj:'n',ar:'نْ',ex:'みかん',xa:'برتقال'},
+{s:'kata',ch:'ア',rj:'a',ar:'آ',ex:'アニメ',xa:'أنمي'},
+{s:'kata',ch:'イ',rj:'i',ar:'إي',ex:'イス',xa:'كرسي'},
+{s:'kata',ch:'ウ',rj:'u',ar:'أُو',ex:'ウール',xa:'صوف'},
+{s:'kata',ch:'エ',rj:'e',ar:'إيه',ex:'エレベーター',xa:'مصعد'},
+{s:'kata',ch:'オ',rj:'o',ar:'أُو',ex:'オレンジ',xa:'برتقال'},
+{s:'kata',ch:'カ',rj:'ka',ar:'كا',ex:'カメラ',xa:'كاميرا'},
+{s:'kata',ch:'キ',rj:'ki',ar:'كي',ex:'キロ',xa:'كيلو'},
+{s:'kata',ch:'ク',rj:'ku',ar:'كو',ex:'クラス',xa:'فصل'},
+{s:'kata',ch:'ケ',rj:'ke',ar:'كيه',ex:'ケーキ',xa:'كيك'},
+{s:'kata',ch:'コ',rj:'ko',ar:'كو',ex:'コーヒー',xa:'قهوة'},
+{s:'kata',ch:'サ',rj:'sa',ar:'سا',ex:'サッカー',xa:'كرة قدم'},
+{s:'kata',ch:'シ',rj:'shi',ar:'شي',ex:'シャツ',xa:'قميص'},
+{s:'kata',ch:'ス',rj:'su',ar:'سو',ex:'スープ',xa:'شوربة'},
+{s:'kata',ch:'セ',rj:'se',ar:'سيه',ex:'セーター',xa:'سترة'},
+{s:'kata',ch:'ソ',rj:'so',ar:'سو',ex:'ソファ',xa:'أريكة'},
+{s:'kata',ch:'タ',rj:'ta',ar:'تا',ex:'タクシー',xa:'تاكسي'},
+{s:'kata',ch:'チ',rj:'chi',ar:'تشي',ex:'チーズ',xa:'جبن'},
+{s:'kata',ch:'ツ',rj:'tsu',ar:'تسو',ex:'ツアー',xa:'رحلة'},
+{s:'kata',ch:'テ',rj:'te',ar:'تيه',ex:'テレビ',xa:'تلفزيون'},
+{s:'kata',ch:'ト',rj:'to',ar:'تو',ex:'トマト',xa:'طماطم'},
+{s:'kata',ch:'ナ',rj:'na',ar:'نا',ex:'ナイフ',xa:'سكينة'},
+{s:'kata',ch:'ニ',rj:'ni',ar:'ني',ex:'ニュース',xa:'أخبار'},
+{s:'kata',ch:'ヌ',rj:'nu',ar:'نو',ex:'ヌードル',xa:'نودلز'},
+{s:'kata',ch:'ネ',rj:'ne',ar:'نيه',ex:'ネクタイ',xa:'كرافة'},
+{s:'kata',ch:'ノ',rj:'no',ar:'نو',ex:'ノート',xa:'دفتر'},
+{s:'kata',ch:'ハ',rj:'ha',ar:'ها',ex:'ハンバーガー',xa:'برجر'},
+{s:'kata',ch:'ヒ',rj:'hi',ar:'هي',ex:'ヒーター',xa:'مدفأة'},
+{s:'kata',ch:'フ',rj:'fu',ar:'فو',ex:'フォーク',xa:'شوكة'},
+{s:'kata',ch:'ヘ',rj:'he',ar:'هيه',ex:'ヘリコプター',xa:'هليكوبتر'},
+{s:'kata',ch:'ホ',rj:'ho',ar:'هو',ex:'ホテル',xa:'فندق'},
+{s:'kata',ch:'マ',rj:'ma',ar:'ما',ex:'マンガ',xa:'مانجا'},
+{s:'kata',ch:'ミ',rj:'mi',ar:'مي',ex:'ミルク',xa:'حليب'},
+{s:'kata',ch:'ム',rj:'mu',ar:'مو',ex:'ムード',xa:'مزاج'},
+{s:'kata',ch:'メ',rj:'me',ar:'ميه',ex:'メニュー',xa:'قائمة'},
+{s:'kata',ch:'モ',rj:'mo',ar:'مو',ex:'モデル',xa:'موديل'},
+{s:'kata',ch:'ヤ',rj:'ya',ar:'يا',ex:'ヤード',xa:'ياردة'},
+{s:'kata',ch:'ユ',rj:'yu',ar:'يو',ex:'ユーモア',xa:'فكاهة'},
+{s:'kata',ch:'ヨ',rj:'yo',ar:'يو',ex:'ヨーグルト',xa:'زبادي'},
+{s:'kata',ch:'ラ',rj:'ra',ar:'را',ex:'ラジオ',xa:'راديو'},
+{s:'kata',ch:'リ',rj:'ri',ar:'ري',ex:'リンゴ',xa:'تفاحة'},
+{s:'kata',ch:'ル',rj:'ru',ar:'رو',ex:'ルール',xa:'قانون'},
+{s:'kata',ch:'レ',rj:'re',ar:'ريه',ex:'レモン',xa:'ليمون'},
+{s:'kata',ch:'ロ',rj:'ro',ar:'رو',ex:'ロボット',xa:'روبوت'},
+{s:'kata',ch:'ワ',rj:'wa',ar:'وا',ex:'ワイン',xa:'نبيذ'},
+{s:'kata',ch:'ヲ',rj:'wo',ar:'أُو',ex:'ヲ',xa:'حرف قديم نادر'},
+{s:'kata',ch:'ン',rj:'n',ar:'نْ',ex:'パン',xa:'خبز'}
+];
+const LETTER_SYS = {en:'إنجليزي', hira:'هيراجانا', kata:'كاتاكانا'};
 
 const SEED = [
 /* ---------- ياباني ---------- */
@@ -335,6 +468,7 @@ const ICONS = {
   arrow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5"/><path d="m11 6-6 6 6 6"/></svg>',
   speaker: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.4h3.3L12 5.4v13.2L7.3 14.6H4z"/><path d="M15.4 9.2a4.2 4.2 0 0 1 0 5.6"/><path d="M17.9 6.8a7.6 7.6 0 0 1 0 10.4"/></svg>',
   mute: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.4h3.3L12 5.4v13.2L7.3 14.6H4z"/><path d="m16 9.5 4.4 5"/><path d="m20.4 9.5-4.4 5"/></svg>',
+  letters: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.2" y="3.2" width="7.6" height="7.6" rx="2"/><rect x="13.2" y="3.2" width="7.6" height="7.6" rx="2"/><rect x="3.2" y="13.2" width="7.6" height="7.6" rx="2"/><path d="M15.2 13.6h3.6M17 13.6v7.2M14.6 20.8h4.8"/></svg>',
   trophy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3.6h8v4.2a4 4 0 0 1-8 0z"/><path d="M8 5.2H5.2v1.4a3.2 3.2 0 0 0 3.2 3.2"/><path d="M16 5.2h2.8v1.4a3.2 3.2 0 0 1-3.2 3.2"/><path d="M12 12v4.2"/><path d="M8.6 20.4h6.8"/><path d="M10 16.2h4v4.2h-4z"/></svg>'
 };
 
@@ -358,8 +492,12 @@ function seedWords(){
   }));
 }
 
+function seedLetters(){
+  return LETTERS.map((x, i) => ({ id: 'L'+i, s: x.s, ch: x.ch, w: x.ch, l: x.s === 'en' ? 'en' : 'ja',
+    rj: x.rj, ar: x.ar + ' · ' + x.rj, ex: x.ex, xa: x.xa, box: 0, due: 0, seen: 0, ok: 0, no: 0, t: now() }));
+}
 function freshState(){
-  return { v: 1, lang: 'ja', words: seedWords(), xp: 0, streak: {n: 0, last: ''}, days: {}, sessions: 0, sound: true, autoSpeak: true, created: now() };
+  return { v: 1, lang: 'ja', letters: seedLetters(), letterSys: 'hira', words: seedWords(), xp: 0, streak: {n: 0, last: ''}, days: {}, sessions: 0, sound: true, autoSpeak: true, created: now() };
 }
 
 function load(){
@@ -370,6 +508,13 @@ function load(){
     if(!p || !Array.isArray(p.words)) throw 0;
     S = Object.assign(freshState(), p);
     S.words = p.words.map(w => Object.assign({l:'en',u:'en1',r:'',rj:'',ex:'',xa:'',box:0,due:0,seen:0,ok:0,no:0,t:now()}, w));
+    if(!Array.isArray(S.letters) || !S.letters.length) S.letters = seedLetters();
+    else {
+      const have = {};
+      S.letters.forEach(x => { have[x.s + '|' + x.ch] = 1; });
+      seedLetters().forEach(x => { if(!have[x.s + '|' + x.ch]) S.letters.push(x); });
+    }
+    if(!S.letterSys) S.letterSys = 'hira';
   }catch(e){ S = freshState(); }
   save();
 }
@@ -386,6 +531,8 @@ function toast(msg){
 }
 function shuffle(a){ a = a.slice(); for(let i=a.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 function wordsOf(lang){ return S.words.filter(w => w.l === lang); }
+function lettersOf(sys){ return (S.letters||[]).filter(x => x.s === sys); }
+function poolOf(w){ return w.s ? lettersOf(w.s) : wordsOf(w.l); }
 function unitWords(lang, key){ return wordsOf(lang).filter(w => w.u === key); }
 function unitList(lang){
   const base = (UNITS[lang] || []).slice();
@@ -421,7 +568,7 @@ function noteDay(){
   }
 }
 function grade(w, correct){
-  const ref = S.words.find(x => x.id === w.id);
+  const ref = S.words.find(x => x.id === w.id) || (S.letters||[]).find(x => x.id === w.id);
   if(!ref) return;
   ref.seen++;
   if(correct){ ref.ok++; ref.box = Math.min(5, ref.box + 1); ref.due = now() + INTERVALS[ref.box]; }
@@ -473,11 +620,20 @@ function speak(text, lang, rate){
     speechSynthesis.speak(u);
   }catch(e){}
 }
+function ensureLetterAudio(){
+  if(window.AUDIO_LETTERS) return;
+  if(document.getElementById('letterAudio')) return;
+  const sc = document.createElement('script');
+  sc.id = 'letterAudio';
+  sc.src = 'audio-letters.js';
+  sc.onload = function(){ render(); };
+  document.head.appendChild(sc);
+}
 let AUD = null;
 function playWord(w){
   if(!S || !S.sound || !w) return;
   try{
-    const uri = (window.AUDIO || {})[w.l + '|' + w.w];
+    const uri = (window.AUDIO || {})[w.l + '|' + w.w] || (window.AUDIO_LETTERS || {})[w.l + '|' + w.w];
     if(uri){
       if(!AUD){ AUD = new Audio(); AUD.preload = 'auto'; AUD.style.display = 'none'; document.body.appendChild(AUD); }
       AUD.pause();
@@ -488,6 +644,7 @@ function playWord(w){
       return;
     }
   }catch(e){}
+  try{ if(window.AndroidTTS && window.AndroidTTS.speak){ window.AndroidTTS.speak(w.w, w.l); return; } }catch(e){}
   speak(w.w, w.l);
 }
 let AC = null;
@@ -520,6 +677,7 @@ function sayBtn(w, extra){
 /* ===== التوجيه ===== */
 const NAV = [
   {h:'#/', ic:'home', t:'الرئيسية'},
+  {h:'#/letters', ic:'letters', t:'الحروف'},
   {h:'#/review', ic:'review', t:'مراجعة'},
   {h:'#/words', ic:'words', t:'كلماتي'},
   {h:'#/progress', ic:'chart', t:'تقدمي'}
@@ -595,6 +753,13 @@ function viewHome(){
     <span class="spacer"></span>
     ${due ? `<button class="btn sm" data-act="review">مراجعة ${due} كلمة</button>` : ''}
   </div>
+  <div class="card" style="margin-top:10px" data-act="go" data-h="#/letters" role="button">
+    <div class="row">
+      <div class="mark" style="width:38px;height:38px;border-radius:12px">${ICONS.letters}</div>
+      <div style="flex:1"><div style="font-weight:800">الحروف</div><div class="muted">هيراجانا · كاتاكانا · إنجليزي — ١١٨ حرف بالصوت</div></div>
+      <div class="muted" style="font-size:20px">‹</div>
+    </div>
+  </div>
   ${hero}
   <div class="h2">الدروس <span class="cnt">${list.length} درس</span></div>
   ${units || '<div class="empty"><div class="big">📚</div>مفيش كلمات في اللغة دي — ضيف من «كلماتي»</div>'}
@@ -608,12 +773,12 @@ function viewHome(){
 
 /* ===== الجولات ===== */
 function mcqStep(w, dir){
-  const pool = shuffle(wordsOf(w.l).filter(x => x.id !== w.id && x.ar !== w.ar));
+  const pool = shuffle(poolOf(w).filter(x => x.id !== w.id && x.ar !== w.ar));
   const opts = shuffle([w, ...pool.slice(0,3)]);
   return { t:'mcq', w, dir, opts, sel:null, done:false };
 }
 function readingStep(w){
-  const pool = shuffle(wordsOf(w.l).filter(x => x.id !== w.id && x.r && x.r !== w.r));
+  const pool = shuffle(poolOf(w).filter(x => x.id !== w.id && x.r && x.r !== w.r));
   const opts = shuffle([w, ...pool.slice(0,3)]);
   return { t:'reading', w, opts, sel:null, done:false };
 }
@@ -678,7 +843,7 @@ function viewLesson(){
   let body = '';
   if(st.t === 'intro'){
     const w = st.w;
-    body = `<div class="q">كلمة جديدة</div>
+    body = `<div class="q">${L.mode === 'letters' ? 'حرف جديد' : 'كلمة جديدة'}</div>
       <div class="card">
         <div class="wordrow">
           <div class="bigword ${wordClass(w)}" style="flex:1">${esc(w.w)}</div>
@@ -721,7 +886,7 @@ function viewLesson(){
       ${opts}
       ${feedbackHTML(st)}`;
   } else if(st.t === 'type'){
-    body = `<div class="q">اكتب الكلمة ${st.w.l==='ja'?'بالياباني (أو الروماجي)':'بالإنجليزي'}</div>
+    body = `<div class="q">${L.mode === 'letters' ? 'اكتب الحرف' : 'اكتب الكلمة'} ${st.w.l==='ja'?'بالياباني (أو الروماجي)':'بالإنجليزي'}</div>
       <div class="bigword ar">${esc(st.w.ar)}</div>
       ${st.w.ex ? `<div class="sub" style="margin-bottom:12px">${esc(st.w.xa||'')}</div>` : '<div style="height:10px"></div>'}
       <input class="input ${st.done?'':'en'}" id="typeIn" ${st.done?'disabled':''} value="${esc(st.val)}" placeholder="${st.w.l==='ja'?'مثال: '+esc(st.w.rj||st.w.r):'type in English'}" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -1061,6 +1226,56 @@ function ocrParse(){
   render();
 }
 
+
+/* ===== الحروف ===== */
+let LSEL = {};
+function lsel(sys){ if(!LSEL[sys]) LSEL[sys] = []; return LSEL[sys]; }
+function viewLetters(){
+  ensureLetterAudio();
+  const sys = S.letterSys;
+  const all = lettersOf(sys);
+  const sel = lsel(sys);
+  const mastered = all.filter(x => x.box >= 3).length;
+  const due = all.filter(x => x.seen > 0 && x.due <= now()).length;
+  const step = sys === 'en' ? 6 : 5;
+  const groups = [];
+  for(let i = 0; i < all.length; i += step) groups.push(all.slice(i, i + step));
+  const tiles = all.map(x => {
+    const on = sel.indexOf(x.id) >= 0;
+    return `<button class="ltile m${Math.min(5, x.box)} ${on ? 'on' : ''}" data-act="ltile" data-id="${x.id}">
+      <b class="${sys === 'en' ? 'en' : 'jp'}">${esc(x.ch)}</b><i>${esc(x.rj)}</i></button>`;
+  }).join('');
+  const chips = groups.map((g, gi) => {
+    const on = g.every(x => sel.indexOf(x.id) >= 0);
+    return `<button class="chip ${on ? 'on' : ''}" data-act="lgroup" data-g="${gi}">${esc(g[0].ch)}–${esc(g[g.length-1].ch)}</button>`;
+  }).join('');
+  return `${header()}
+  <div class="seg">
+    ${['en','hira','kata'].map(k => `<button class="${sys === k ? 'on' : ''}" data-act="lsys" data-v="${k}">${LETTER_SYS[k]}</button>`).join('')}
+  </div>
+  <div class="row" style="margin:12px 2px 0">
+    <div><b>${mastered}</b> <span class="muted">من ${all.length} حرف متقن</span></div>
+    <div class="spacer"></div>
+    ${due ? `<span class="badge now">${due} مستحق مراجعة</span>` : ''}
+  </div>
+  <div class="chips" style="margin-top:10px">${chips}</div>
+  <div class="card">
+    <div class="lgrid">${tiles}</div>
+    <div class="hint center">دوس على الحروف اللي عايزها، أو اختار صف كامل من فوق.</div>
+  </div>
+  <div class="row" style="gap:8px;margin-top:12px">
+    <button class="btn primary" style="flex:1" data-act="lstart" data-mode="sel" ${sel.length ? '' : 'disabled'}>جولة المختار (${sel.length})</button>
+    <button class="btn" style="flex:1" data-act="lstart" data-mode="all">كل الحروف</button>
+  </div>
+  ${due ? `<button class="btn wide" style="margin-top:8px" data-act="lstart" data-mode="due">راجع المستحق (${due})</button>` : ''}
+  <div class="hint center">الحروف بتتحفظ بالتكرار زي الكلمات: صوت، شكل، نطق بالعربي، ومثال.</div>`;
+}
+function startLetterSession(list, title){
+  ensureLetterAudio();
+  if(!list || !list.length){ toast('اختار حرف واحد على الأقل'); return; }
+  startSession(list, 'letters', title);
+}
+
 /* ===== المراجعة ===== */
 function fmtDue(ts){
   const d = ts - now();
@@ -1188,6 +1403,7 @@ function fillAddForm(){
 function currentView(){
   const h = location.hash || '#/';
   if(h.indexOf('#/lesson') === 0) return {html: viewLesson(), active:'#/', bare:true};
+  if(h.indexOf('#/letters') === 0) return {html: viewLetters(), active:'#/letters'};
   if(h.indexOf('#/review') === 0) return {html: viewReview(), active:'#/review'};
   if(h.indexOf('#/words/add') === 0) return {html: viewAdd(), active:'#/words'};
   if(h.indexOf('#/words/paste') === 0) return {html: viewPaste(), active:'#/words'};
@@ -1224,6 +1440,31 @@ document.addEventListener('click', function(ev){
     case 'addlang': { saveAddForm(); S.lang = el.dataset.v; save(); render(); fillAddForm(); break; }
     case 'lesson': startUnit(el.dataset.k); break;
     case 'quick': startQuick(); break;
+    case 'lsys': { S.letterSys = el.dataset.v; save(); render(); break; }
+    case 'ltile': {
+      const sys = S.letterSys, arr = lsel(sys), id = el.dataset.id;
+      const ix = arr.indexOf(id);
+      if(ix >= 0) arr.splice(ix, 1); else arr.push(id);
+      render(); break;
+    }
+    case 'lgroup': {
+      const sys = S.letterSys, all = lettersOf(sys), step = sys === 'en' ? 6 : 5;
+      const gi = parseInt(el.dataset.g, 10);
+      const g = all.slice(gi * step, gi * step + step).map(x => x.id);
+      const arr = lsel(sys);
+      const allOn = g.every(id => arr.indexOf(id) >= 0);
+      if(allOn){ g.forEach(id => { const i = arr.indexOf(id); if(i >= 0) arr.splice(i, 1); }); }
+      else { g.forEach(id => { if(arr.indexOf(id) < 0) arr.push(id); }); }
+      render(); break;
+    }
+    case 'lstart': {
+      const sys = S.letterSys, mode = el.dataset.mode;
+      let list = lettersOf(sys);
+      if(mode === 'sel') list = list.filter(x => lsel(sys).indexOf(x.id) >= 0);
+      if(mode === 'due') list = list.filter(x => x.seen > 0 && x.due <= now());
+      startLetterSession(shuffle(list), 'حروف ' + LETTER_SYS[sys]);
+      break;
+    }
     case 'review': startReview(); break;
     case 'go': { const h = el.dataset.h; if(location.hash === h) render(); else location.hash = h; break; }
     case 'pick': {
