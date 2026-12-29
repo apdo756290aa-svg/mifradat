@@ -171,7 +171,7 @@ body.inlesson .app{padding-bottom:170px}
 <nav class="nav" id="nav"></nav>
 <div id="sheetWrap"></div>
 <div class="toast" id="toast"></div>
-<input type="file" id="filePick" accept="image/*" style="display:none">
+<input type="file" id="filePick" accept="image/*" style="position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0">
 <input type="file" id="backupPick" accept="application/json,.json" style="display:none">
 <script src="audio-data.js"></script>
 <script>
@@ -1127,11 +1127,11 @@ function viewPhoto(){
       <div style="font-size:44px">📷</div>
       <div style="font-weight:800;font-size:17px;margin-top:6px">صوّر صفحة الكتاب</div>
       <div class="muted" style="margin:6px 0 14px">التطبيق يقرا الصفحة ويطلعلك الكلمات، وانت تراجعها وتعدّلها قبل ما تتضاف.</div>
-      <button class="btn primary wide" data-act="camera">افتح الكاميرا</button>
+      <button class="btn primary wide" data-act="camera">صوّر الصفحة</button>
       <div style="height:8px"></div>
       <button class="btn wide" data-act="gallery">اختار صورة من المعرض</button>
     </div>
-    <div class="hint center">القراءة الآلية مش مظبوطة ١٠٠٪، خصوصًا مع الياباني والخطوط المزخرفة. راجع النص دايمًا.</div>`;
+    <div class="hint center">لو الكاميرا ما فتحتش، اختار صورة من المعرض. والقراءة الآلية مش مظبوطة ١٠٠٪ — راجع النص دايمًا.</div>`;
   }
 
   return `${head}
